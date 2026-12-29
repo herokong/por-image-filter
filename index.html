@@ -1,164 +1,128 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="https://kit.fontawesome.com/9926ca8b27.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/gh/silvia-odwyer/pixels.js@0.8.1/dist/Pixels.js"></script>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-  <link rel="stylesheet" href="main.css">
-  <title>POR</title>
-</head>
-<body>
-  <!-- website title -->
-  <header>
-    <h3 class="title">POR IMAGE FILTER</h3>
-    <i class="fas fa-adjust dark-toggler" id="dark-toggler"></i>
-  </header>
-
-  <!-- upload and download button -->
-  <div class="container">
-    <div class="row">
-      <div class=" mb-3 mt-3 col-md-8 col-sm-12 m-auto">
-        <nav class="navbar justify-content-between">
-          <div class="container">
-            <label  class="btn upload-btn" id="upload-btn">
-              <input type="file" id="file-uploader">
-              Choose Picture
-            </label>
-            <label class="nav-brand" id="file-name">Choose Image</label>
-            <button class="btn upload-btn" id="download-btn">Download <i class="fas fa-arrow-alt-circle-down"></i></button>
-          </div>
-        </nav>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>POR · Image Filter</title>
+    <link rel="stylesheet" href="main.css" />
+    <script defer src="vendor/pixels.js"></script>
+    <script defer src="sample.js"></script>
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 32" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M0 28 12 4h7L7 28zm10 0L22 4h7L17 28zm10 0L32 4h4v6L27 28z"
+          /></svg
+        >POR<span>Image Filter</span>
       </div>
-    </div>
-
-    <!-- image canvas for holding an image -->
-    <div class="row">
-      <div class="col-md-8 col-sm-12 m-auto text-center">
-        <canvas id="canvas"></canvas>
+      <nav aria-label="History">
+        <button
+          id="undo"
+          aria-label="Undo"
+          title="Undo (Ctrl Z)"
+          data-icon="undo"
+          disabled
+        ></button>
+        <button
+          id="redo"
+          aria-label="Redo"
+          title="Redo (Ctrl Shift Z)"
+          data-icon="redo"
+          disabled
+        ></button>
+        <button
+          id="compare"
+          data-icon="compare"
+          aria-pressed="false"
+          title="Show original (hold Space)"
+        >
+          Compare
+        </button>
+      </nav>
+      <div class="actions">
+        <button
+          id="theme"
+          aria-label="Toggle theme"
+          title="Toggle theme"
+          data-icon="sun"
+        ></button>
+        <input type="file" id="file" accept="image/*" hidden />
+        <button id="open" data-icon="folder">Open image</button>
+        <button id="export" data-icon="download">Export</button>
       </div>
-
-    <!-- image effect editor interface -->
-      <div class="effect-interface">
-        <div class="effect-info">
-          <label for="brightness" class="effect-label">Brightness <span id="brightness-value" class="effect-value">100</span></label>
-          <input type="range" min="0" max="200" value="100" class="effect-slider form-range" id="brightness" data-scale="%">
+    </header>
+    <main>
+      <section class="workspace" aria-label="Image preview">
+        <div class="info">
+          <span data-icon="image" id="filename"></span
+          ><small id="dimensions"></small>
         </div>
-        <div class="effect-info">
-          <label for="brightness" class="effect-label">Contrast <span id="contrast-value" class="effect-value">100</span></label>
-          <input type="range" min="0" max="200" value="100" class="effect-slider form-range" id="contrast" data-scale="%">
+        <div id="viewport"><canvas aria-label="Edited photo"></canvas></div>
+        <div id="zoom">
+          <button id="minus" data-icon="minus" aria-label="Zoom out"></button>
+          <button id="scale" title="Reset zoom">100%</button>
+          <button id="plus" data-icon="plus" aria-label="Zoom in"></button>
+          <button
+            id="fit"
+            data-icon="fit"
+            title="Fit image"
+            aria-label="Fit image"
+          ></button>
         </div>
-        <div class="effect-info">
-          <label for="brightness" class="effect-label">Blur <span id="blur-value" class="effect-value">0</span></label>
-          <input type="range" min="0" max="100" value="0" class="effect-slider form-range" id="blur" data-scale="px">
+        <strong hidden id="original">Original</strong>
+      </section>
+      <aside>
+        <div class="heading">
+          <h2 data-icon="sliders">Adjustments</h2>
+          <button id="reset" data-icon="reset">Reset all</button>
         </div>
-        <div class="effect-info">
-          <label for="brightness" class="effect-label">Saturation <span id="sat-value" class="effect-value">100</span></label>
-          <input type="range" min="0" max="200" value="100" class="effect-slider form-range" id="saturate" data-scale="%">
+        <div id="controls"></div>
+      </aside>
+      <section class="presets">
+        <div class="heading">
+          <h2 data-icon="layers">Filters</h2>
+          <div>
+            <button
+              id="prev"
+              aria-label="Previous filters"
+              data-icon="left"
+            ></button
+            ><button
+              id="next"
+              aria-label="More filters"
+              data-icon="right"
+            ></button>
+          </div>
         </div>
-        <div class="effect-info">
-          <label for="brightness" class="effect-label">Invert <span id="inv-value" class="effect-value">0</span></label>
-          <input type="range" min="0" max="100" value="0" class="effect-slider form-range" id="invert" data-scale="%">
+        <div id="strip"></div>
+      </section>
+    </main>
+    <dialog>
+      <form method="dialog">
+        <div class="heading">
+          <h2>Export image</h2>
+          <button
+            type="button"
+            id="close"
+            aria-label="Close"
+            data-icon="close"
+          ></button>
         </div>
-        <div class="effect-info">
-          <label for="brightness" class="effect-label">Hue <span id="hue-value" class="effect-value">0</span></label>
-          <input type="range" min="0" max="100" value="0" class="effect-slider form-range" id="hue-rotate" data-scale="deg">
-        </div>
-        <div class="effect-info">
-          <label for="brightness" class="effect-label">Sepia <span id="sepia-value" class="effect-value">0</span></label>
-          <input type="range" min="0" max="100" value="0" class="effect-slider form-range" id="sepia" data-scale="%">
-        </div>
-        <div class="effect-info">
-          <label for="brightness" class="effect-label">GreyScale <span id="gray-value" class="effect-value">0</span></label>
-          <input type="range" min="0" max="100" value="0" class="effect-slider form-range" id="grayscale" data-scale="%">
-        </div>
-      </div>
-    </div>
-
-    <!-- filter container that contains all the filters -->
-    <div class="row filter-holder">
-      <div class="col-md-8 col-sm-12 m-auto filter-interface">
-          <div>
-            <button class="filter-btn btn btn-dark" id="offset_green">
-                Offset Green
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="solange">
-                Solange
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="horizontal_lines">
-              Horizontal Lines
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="extreme_offset_green">
-              Extreme Offset Green
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="specks_redscale">
-              Specks Redscale
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="lix">
-              Lix
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="wood">
-              Wood
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="bluescale">
-              Bluescale
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="crimson">
-              Crimson
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="evening">
-              Evening
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="perfume">
-              Perfume
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="pink_aura">
-              Pink Aura
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="aeon">
-              Aeon
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="ocean">
-              Ocean
-            </button>
-          </div>
-          <div>
-            <button class="filter-btn btn btn-dark" id="green_min_noise">
-              Green Min Noise
-            </button>
-          </div>
-      </div>
-    </div>
-  </div>
-  <script src="https://cdn.jsdelivr.net/gh/silvia-odwyer/pixels.js/dist/Pixels.js"></script>
-  <script src="script.js"></script>
-</body>
+        <label>File name<input id="name" required /></label>
+        <label
+          >Format<select id="format">
+            <option value="jpeg">JPEG</option>
+            <option value="png">PNG</option>
+            <option value="webp">WebP</option>
+          </select></label
+        >
+        <button id="save" type="submit" data-icon="download">Download</button>
+      </form>
+    </dialog>
+    <div role="status" hidden></div>
+  </body>
 </html>
